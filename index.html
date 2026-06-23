@@ -1,0 +1,1042 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Corner Gym - Edzésterv & Finanszírozás</title>
+    <style>
+        :root {
+            --bg-color: #0d0e12;
+            --card-bg: #16171d;
+            --text-color: #e4e6eb;
+            --text-muted: #94a3b8;
+            --accent: #38bdf8;
+            --accent-hover: #0ea5e9;
+            --border-color: #262933;
+            --success: #10b981;
+            --rest-day: #fb923c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding: 2rem 1rem;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        header h1 {
+            font-size: 1.75rem;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .tab-btn {
+            background: none;
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.6rem 1.5rem;
+            font-size: 0.9rem;
+            font-weight: 500;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .tab-btn:hover {
+            border-color: var(--accent);
+            color: #fff;
+        }
+
+        .tab-btn.active {
+            background-color: var(--accent);
+            border-color: var(--accent);
+            color: #0d0e12;
+            font-weight: 600;
+        }
+
+        .day-tabs {
+            display: flex;
+            justify-content: flex-start;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            overflow-x: auto;
+            padding-bottom: 0.5rem;
+        }
+
+        .day-btn {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            border-radius: 4px;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .day-btn.active {
+            border-color: var(--accent);
+            color: #fff;
+            background-color: #1e293b;
+        }
+
+        .today-badge {
+            background-color: var(--success);
+            color: #0d0e12;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 0.1rem 0.3rem;
+            border-radius: 3px;
+        }
+
+        .rest-banner {
+            background-color: #2c1a10;
+            border: 1px solid #432718;
+            color: var(--rest-day);
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1.5rem;
+            font-size: 0.9rem;
+            display: none;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .tab-content, .day-content {
+            display: none;
+        }
+
+        .tab-content.active, .day-content.active {
+            display: block;
+        }
+
+        .day-section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .day-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent);
+            margin-bottom: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 0.5rem;
+        }
+
+        .day-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: normal;
+            text-transform: none;
+        }
+
+        .table-responsive {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            text-align: left;
+            font-size: 0.9rem;
+        }
+
+        th {
+            color: var(--text-muted);
+            font-weight: 500;
+            padding: 0.75rem 0.5rem;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td {
+            padding: 0.85rem 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .exercise-name {
+            font-weight: 500;
+            color: #fff;
+        }
+
+        .badge {
+            background-color: #20222e;
+            color: var(--text-muted);
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            border: 1px solid var(--border-color);
+        }
+
+        .weight-inputs {
+            display: flex;
+            gap: 0.3rem;
+        }
+
+        .weight-input {
+            width: 42px;
+            background-color: #20222e;
+            border: 1px solid var(--border-color);
+            color: #fff;
+            text-align: center;
+            padding: 0.25rem 0;
+            font-size: 0.8rem;
+            border-radius: 4px;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .weight-input:focus {
+            border-color: var(--accent);
+        }
+
+        .timeline-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .timeline-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 1.25rem;
+            text-align: center;
+            position: relative;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .timeline-card:hover {
+            border-color: var(--accent);
+        }
+
+        .timeline-card.active {
+            border-color: var(--accent);
+            background-color: #131b26;
+            box-shadow: 0 0 12px rgba(56, 189, 248, 0.15);
+        }
+
+        .timeline-card.total {
+            border-color: var(--success);
+            background: linear-gradient(180deg, var(--card-bg) 0%, #0e2019 100%);
+        }
+
+        .timeline-card.total.active {
+            border-color: var(--success);
+            background: linear-gradient(180deg, #13241d 0%, #081410 100%);
+            box-shadow: 0 0 12px rgba(16, 185, 129, 0.15);
+        }
+
+        .timeline-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-cost {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 0.5rem;
+        }
+
+        .timeline-card.total .timeline-cost {
+            color: var(--success);
+        }
+
+        .timeline-desc {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            line-height: 1.3;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #fff;
+            margin-bottom: 1.2rem;
+            border-left: 3px solid var(--accent);
+            padding-left: 0.6rem;
+        }
+
+        .market-badge {
+            display: inline-block;
+            font-size: 0.75rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 500;
+        }
+
+        .spar { background-color: #142d20; color: #4ade80; border: 1px solid #1b4332; }
+        .plus-market { background-color: #2e2516; color: #fbbf24; border: 1px solid #45371c; }
+        .corner { background-color: #1d283c; color: #60a5fa; border: 1px solid #253954; }
+
+        .checkbox-cell {
+            width: 30px;
+            text-align: center;
+        }
+
+        .custom-checkbox {
+            width: 16px;
+            height: 16px;
+            background-color: #20222e;
+            border: 1px solid var(--border-color);
+            border-radius: 3px;
+            cursor: pointer;
+            appearance: none;
+            display: inline-block;
+            position: relative;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        .custom-checkbox:checked {
+            background-color: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .custom-checkbox:checked::after {
+            content: "✓";
+            color: #0d0e12;
+            font-size: 11px;
+            font-weight: bold;
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .row-checked td {
+            opacity: 0.4;
+            text-decoration: line-through;
+        }
+
+        .row-checked td .weight-input, 
+        .row-checked td .badge,
+        .row-checked td .market-badge {
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        @media (max-width: 768px) {
+            body { padding: 1rem 0.5rem; }
+            .timeline-grid { grid-template-columns: 1fr 1fr; }
+            th:nth-child(5), td:nth-child(5) { display: none; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Corner Gym</h1>
+        <p>Gyakorlatok, Progresszió & Finanszírozás Követő</p>
+    </header>
+
+    <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('edzesterv')">Edzésterv</button>
+        <button class="tab-btn" onclick="switchTab('finanszirozas')">Finanszírozás</button>
+    </div>
+
+    <div id="edzesterv" class="tab-content active">
+        <div id="rest-day-banner" class="rest-banner">
+            Ma hivatalos pihenőnapod van! Pihenj jól, vagy nézd meg a következő edzésed:
+        </div>
+
+        <div class="day-tabs">
+            <button class="day-btn" data-day="1" onclick="switchDay('mon')">Hétfő</button>
+            <button class="day-btn" data-day="2" onclick="switchDay('tue')">Kedd</button>
+            <button class="day-btn" data-day="4" onclick="switchDay('thu')">Csütörtök</button>
+            <button class="day-btn" data-day="5" onclick="switchDay('fri')">Péntek</button>
+        </div>
+
+        <div id="day-mon" class="day-content">
+            <div class="day-section">
+                <div class="day-title">
+                    Hétfő
+                    <span class="day-subtitle">Hát, Bicepsz & Has</span>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell"></th>
+                                <th>Gyakorlat</th>
+                                <th>Széria</th>
+                                <th>Ismétlés</th>
+                                <th>Pihenő</th>
+                                <th>Súlyok (H1-H4)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">1. Lehúzás széles fogással hátgépnél</td>
+                                <td><span class="badge">4</span></td>
+                                <td><span class="badge">10-12</span></td>
+                                <td>1.5 - 2 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">2. Evezés ülve csigás gépnél szűken</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1.5 - 2 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">3. Hipernyújtás padon (mélyhát)</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">4. Bicepsz állva francia rúddal</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1 - 1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">5. Kalapács bicepsz kézi súlyzókkal</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1 - 1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">6. Hasprés földön vagy padon</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">15-20</span></td>
+                                <td>1 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="day-tue" class="day-content">
+            <div class="day-section">
+                <div class="day-title">
+                    Kedd
+                    <span class="day-subtitle">Mell & Tricepsz</span>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell"></th>
+                                <th>Gyakorlat</th>
+                                <th>Széria</th>
+                                <th>Ismétlés</th>
+                                <th>Pihenő</th>
+                                <th>Súlyok (H1-H4)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">1. Fekvenyomás vízszintes padon rúddal</td>
+                                <td><span class="badge">4</span></td>
+                                <td><span class="badge">10</span></td>
+                                <td>2 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">2. Súlyzós nyomás ferde padon kézikkel</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">10-12</span></td>
+                                <td>1.5 - 2 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">3. Tárogatás gépben (Pec-deck) / csigán</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">4. Tricepsz letolás csigán kötéllel</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1 - 1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">5. Tricepsz fekve francia rúddal</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="day-thu" class="day-content">
+            <div class="day-section">
+                <div class="day-title">
+                    Csütörtök
+                    <span class="day-subtitle">Váll, Kar pumpa & Has</span>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell"></th>
+                                <th>Gyakorlat</th>
+                                <th>Széria</th>
+                                <th>Ismétlés</th>
+                                <th>Pihenő</th>
+                                <th>Súlyok (H1-H4)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">1. Vállból nyomás ülve kézi súlyzókkal</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">10-12</span></td>
+                                <td>1.5 - 2 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">2. Oldalemelés állva kézi súlyzókkal</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12-15</span></td>
+                                <td>1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">3. Hátsó váll gépnél (Döntött oldalemelés)</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">4. Váltott koncentrált bicepsz ülve</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">5. Tricepsz nyújtás fejfölött egy kézivel</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1 - 1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">6. Lábemelés padon fekve (alsó has)</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12-15</span></td>
+                                <td>1 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div id="day-fri" class="day-content">
+            <div class="day-section">
+                <div class="day-title">
+                    Péntek
+                    <span class="day-subtitle">Láb, Has & Záró Futás</span>
+                </div>
+                <div class="table-responsive">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th class="checkbox-cell"></th>
+                                <th>Gyakorlat</th>
+                                <th>Széria</th>
+                                <th>Ismétlés</th>
+                                <th>Pihenő</th>
+                                <th>Súlyok (H1-H4)</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">1. Guggolás keretben (Smith-gép) / szabadon</td>
+                                <td><span class="badge">4</span></td>
+                                <td><span class="badge">10-12</span></td>
+                                <td>2 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">2. Lábtoló gép (Leg press)</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>2 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">3. Combhajlító gép (ülő vagy fekvő)</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">12</span></td>
+                                <td>1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">4. Vádli állva vagy ülve gépen</td>
+                                <td><span class="badge">4</span></td>
+                                <td><span class="badge">15</span></td>
+                                <td>1 - 1.5 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name">5. Hasprés padon vagy szőnyegen</td>
+                                <td><span class="badge">3</span></td>
+                                <td><span class="badge">15-20</span></td>
+                                <td>1 p</td>
+                                <td>
+                                    <div class="weight-inputs">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                        <input type="text" class="weight-input" placeholder="-">
+                                    </div>
+                                </td>
+                            </tr>
+                            <tr style="background-color: #1a1510;">
+                                <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                                <td class="exercise-name" style="color: #fbd38d;">6. LEVEZETŐ FUTÁS (Futópad / Szabadtér)</td>
+                                <td><span class="badge">1</span></td>
+                                <td><span class="badge">15-20 p</span></td>
+                                <td>Kocogás</td>
+                                <td>
+                                    <span style="font-size: 0.8rem; color: #fbd38d;">Egyenletes</span>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="finanszirozas" class="tab-content">
+        <div class="section-title">Turmix Költségek Idővonala</div>
+        <div class="timeline-grid">
+            <div class="timeline-card" onclick="switchFinancePeriod('napi', this)">
+                <div class="timeline-label">Napi (1 adag)</div>
+                <div class="timeline-cost">506 Ft</div>
+                <div class="timeline-desc">Egyetlen kiadós turmix alapanyaga edzésnapokon.</div>
+            </div>
+            <div class="timeline-card" onclick="switchFinancePeriod('heti', this)">
+                <div class="timeline-label">Heti (4 adag)</div>
+                <div class="timeline-cost">2 024 Ft</div>
+                <div class="timeline-desc">Heti 4 alkalommal fogyasztott turmixok ára.</div>
+            </div>
+            <div class="timeline-card" onclick="switchFinancePeriod('theti', this)">
+                <div class="timeline-label">2 Heti (8 adag)</div>
+                <div class="timeline-cost">4 048 Ft</div>
+                <div class="timeline-desc">Fél havi turmix adag tiszta alapanyagköltsége.</div>
+            </div>
+            <div class="timeline-card" onclick="switchFinancePeriod('havi', this)">
+                <div class="timeline-label">Havi (16 adag)</div>
+                <div class="timeline-cost">8 096 Ft</div>
+                <div class="timeline-desc">4 hét tiszta turmix szükséglete shaker nélkül.</div>
+            </div>
+            <div class="timeline-card" onclick="switchFinancePeriod('thavi', this)">
+                <div class="timeline-label">2 Havi (32 adag)</div>
+                <div class="timeline-cost">16 192 Ft</div>
+                <div class="timeline-desc">A teljes 2 hónapos program tiszta shake költsége.</div>
+            </div>
+            <div class="timeline-card total active" onclick="switchFinancePeriod('total', this)">
+                <div class="timeline-label">Összesen + Shaker</div>
+                <div class="timeline-cost">17 392 Ft</div>
+                <div class="timeline-desc">32 adag turmix alapanyag + Profi Shaker ára fixen.</div>
+            </div>
+        </div>
+
+        <div class="section-title">Beszerzési és Márka Útmutató</div>
+        <div class="day-section" style="padding: 1rem;">
+            <div class="table-responsive">
+                <table>
+                    <thead>
+                        <tr>
+                            <th class="checkbox-cell"></th>
+                            <th>Alapanyag / Eszköz</th>
+                            <th>Helyszín Kisteleken</th>
+                            <th>Márka / Típus</th>
+                            <th>Egységár</th>
+                            <th id="qty-header">Mennyiség (Összesen)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                            <td class="exercise-name">Profi Shaker (600ml)</td>
+                            <td><span class="market-badge corner">Corner Gym / Rossmann</span></td>
+                            <td>GymBeam / BioTechUSA Classic</td>
+                            <td>1 200 Ft</td>
+                            <td><span class="badge finance-qty">1 db</span></td>
+                        </tr>
+                        <tr>
+                            <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                            <td class="exercise-name">Tej (2,8%)</td>
+                            <td><span class="market-badge spar">SPAR</span></td>
+                            <td>S-BUDGET UHT (Zöld-fehér)</td>
+                            <td>330 Ft / 1L</td>
+                            <td><span class="badge finance-qty">15 doboz</span></td>
+                        </tr>
+                        <tr>
+                            <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                            <td class="exercise-name">Natúr krémtúró</td>
+                            <td><span class="market-badge spar">SPAR</span></td>
+                            <td>SPAR saját márkás tégelyes</td>
+                            <td>379 Ft / 250g</td>
+                            <td><span class="badge finance-qty">13 doboz</span></td>
+                        </tr>
+                        <tr>
+                            <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                            <td class="exercise-name">Zabpehely</td>
+                            <td><span class="market-badge plus-market">Plus Market (100-as)</span></td>
+                            <td>S-BUDGET Finomszemcsés (Kék)</td>
+                            <td>249 Ft / 500g</td>
+                            <td><span class="badge finance-qty">3 zacskó</span></td>
+                        </tr>
+                        <tr>
+                            <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                            <td class="exercise-name">Banán</td>
+                            <td><span class="market-badge spar">SPAR</span></td>
+                            <td>Lédig (kimérős)</td>
+                            <td>649 Ft / 1kg</td>
+                            <td><span class="badge finance-qty">7 kg</span></td>
+                        </tr>
+                        <tr>
+                            <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                            <td class="exercise-name">Mogyoróvaj</td>
+                            <td><span class="market-badge plus-market">Plus Market (100-as)</span></td>
+                            <td>Krémes / Smooth import</td>
+                            <td>699 Ft / 350g</td>
+                            <td><span class="badge finance-qty">2 üveg</span></td>
+                        </tr>
+                        <tr>
+                            <td class="checkbox-cell"><input type="checkbox" class="custom-checkbox" onchange="toggleRow(this)"></td>
+                            <td class="exercise-name">Virágméz</td>
+                            <td><span class="market-badge plus-market">Plus Market (100-as)</span></td>
+                            <td>S-BUDGET Vegyes virágméz</td>
+                            <td>1 199 Ft / 500g</td>
+                            <td><span class="badge finance-qty">1 üveg</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById(tabId).classList.add('active');
+        event.currentTarget.classList.add('active');
+    }
+
+    function switchDay(dayId) {
+        document.querySelectorAll('.day-content').forEach(el => el.classList.remove('active'));
+        document.querySelectorAll('.day-btn').forEach(el => el.classList.remove('active'));
+        
+        document.getElementById('day-' + dayId).classList.add('active');
+        const activeBtn = document.querySelector(`.day-btn[onclick="switchDay('${dayId}')"]`);
+        if (activeBtn) activeBtn.classList.add('active');
+    }
+
+    function toggleRow(checkbox) {
+        const row = checkbox.closest('tr');
+        if (checkbox.checked) {
+            row.classList.add('row-checked');
+        } else {
+            row.classList.remove('row-checked');
+        }
+    }
+
+    function switchFinancePeriod(period, element) {
+        document.querySelectorAll('.timeline-card').forEach(card => card.classList.remove('active'));
+        element.classList.add('active');
+
+        const header = document.getElementById('qty-header');
+        const qtyBadges = document.querySelectorAll('.finance-qty');
+
+        const dataset = {
+            napi: { title: 'Mennyiség (1 nap)', qtys: ['1 db', '0.4 doboz', '0.4 doboz', '0.1 zacskó', '0.2 kg', '0.06 üveg', '0.03 üveg'] },
+            heti: { title: 'Mennyiség (1 hét)', qtys: ['1 db', '2 doboz', '2 doboz', '0.4 zacskó', '1 kg', '0.25 üveg', '0.1 üveg'] },
+            theti: { title: 'Mennyiség (2 hét)', qtys: ['1 db', '4 doboz', '3.5 doboz', '0.8 zacskó', '1.8 kg', '0.5 üveg', '0.25 üveg'] },
+            havi: { title: 'Mennyiség (1 hónap)', qtys: ['1 db', '8 doboz', '7 doboz', '1.5 zacskó', '3.5 kg', '1 üveg', '0.5 üveg'] },
+            thavi: { title: 'Mennyiség (2 hónap)', qtys: ['1 db', '15 doboz', '13 doboz', '3 zacskó', '7 kg', '2 üveg', '1 üveg'] },
+            total: { title: 'Mennyiség (Összesen)', qtys: ['1 db', '15 doboz', '13 doboz', '3 zacskó', '7 kg', '2 üveg', '1 üveg'] }
+        };
+
+        if (dataset[period]) {
+            header.innerText = dataset[period].title;
+            qtyBadges.forEach((badge, index) => {
+                badge.innerText = dataset[period].qtys[index];
+            });
+        }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        const currentDay = new Date().getDay();
+        let targetDay = 'mon';
+        const dayMap = { 1: 'mon', 2: 'tue', 4: 'thu', 5: 'fri' };
+        
+        if (dayMap[currentDay]) {
+            targetDay = dayMap[currentDay];
+            const activeBtn = document.querySelector(`.day-btn[data-day="${currentDay}"]`);
+            if (activeBtn) {
+                const badge = document.createElement('span');
+                badge.className = 'today-badge';
+                badge.innerText = 'MA';
+                activeBtn.appendChild(badge);
+            }
+        } else {
+            document.getElementById('rest-day-banner').style.display = 'block';
+            if (currentDay === 3) targetDay = 'thu';
+            else targetDay = 'mon';
+        }
+        
+        switchDay(targetDay);
+    });
+</script>
+
+</body>
+</html>
